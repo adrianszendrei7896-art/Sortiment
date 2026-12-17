@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sortiment</title>
-<meta name="claude:search" content="Prehľad sortov v pradiarni pre počítač: pri každom sorte je materiál, TX číslo, rýchlosť karde, smeky na flyer, ďalšia partia a zaškrtnutie posledných balíkov pri páse. Kliknutím na údaj sa dá prepísať priamo v tabuľke a uloží sa. Prehľad sa dá vytlačiť na A4. Vyzerá ako široká tabuľka s veľkými číslami a modrým stĺpcom. Iné názvy: prehľad materiálu, tabuľka kardov.">
+<title>Sortiment – prehľad aktuálnych partií</title>
+<meta name="claude:search" content="Prehľad sortov v pradiarni pre počítač: pri každom sorte je materiál, TX číslo, rýchlosť karde, smeky na flyer, ďalšia partia a zaškrtnutie posledných balíkov pri páse. Kliknutím na údaj sa dá prepísať priamo v tabuľke a uloží sa. Prehľad sa dá vytlačiť na A4. Vyzerá ako široká tabuľka s veľkými číslami a modrým stĺpcom. Iné názvy: prehľad aktuálnych partií, tabuľka kardov.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10181f);--ink:light-dark(#14202b,#f1f5f8);--soft:light-dark(#4a5662,#a9b6c2);--line:light-dark(#b9c2cc,#33414e);--head:light-dark(#14202b,#05090d);--tint:light-dark(#e3edf8,#15314f);--blue:light-dark(#0b3f78,#a9d0ff);--act:light-dark(#0b3f78,#2f7fd6);--field:light-dark(#fff,#18232d);--bad:light-dark(#a3211b,#ff9d94)}
@@ -19,6 +19,7 @@ button{cursor:pointer}
 main{max-width:1760px;margin:auto;padding:14px clamp(14px,2vw,36px) 24px}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:10px}
 h1{margin:0;font-size:52px;font-weight:700;line-height:.95}
+header .ttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 18px}header .ttl p{margin:0;font-size:26px;font-weight:600;line-height:1.1}header .ttl span{letter-spacing:-.09em}
 header .side{display:flex;align-items:center;gap:18px}
 #when{margin:0;text-align:right;color:var(--soft);line-height:1.2}
 #msg{margin:0 0 8px;padding:2px 12px;border:1.5px solid var(--soft);border-radius:8px}
@@ -61,7 +62,7 @@ input[type=checkbox]{flex:none;width:32px;height:32px;margin:0;padding:0;accent-
 .last{grid-column:1/-1;min-height:46px;border-left:0;border-top:1.5px solid var(--line);margin-left:-4px}.last b{display:inline}}
 </style>
 <main>
-<header><h1>Sortiment</h1><div class="side"><p id="when"></p><button class="btn" type="button" id="toPrint">Vytlačiť na A4</button></div></header>
+<header><div class="ttl"><h1>Sortiment</h1><p>Preh<span>ľ</span>ad aktuálnych partií</p></div><div class="side"><p id="when"></p><button class="btn" type="button" id="toPrint">Vytlačiť na A4</button></div></header>
 <p id="msg" role="status">Načítavam…</p>
 <div id="list" hidden><div class="cols" aria-hidden="true"><span>Sort</span><span>Materiál</span><span>TX</span><span>Rýchlosť karde (m/min)</span><span>Smeky na flyer</span><span>Ďalšia partia</span><span>Posledné balíky pri páse</span></div><div id="rows"></div></div>
 <p id="hint" hidden>Klikni priamo na údaj a prepíš ho. Enter uloží, Tab prejde na ďalší, Esc zruší. Klik na číslo sortu otvorí všetko naraz.</p>
@@ -340,7 +341,7 @@ async function sheet(){
   const tx=(t,X,Y,z,w,col,al='left',max)=>{font(z,w);while(max&&z>12&&x.measureText(t).width>max)font(--z,w);x.fillStyle=col;x.textAlign=al;x.fillText(t,X,Y);return x.measureText(t).width};
   const INK='#14202b',SOFT='#4a5662',L=40,R=754,d=new Date();
   tx('Sortiment',L-2,104,88,700,INK);
-  const pw=tx('ad materiálu',R,76,26,600,INK,'right');tx('Prehľ',R-pw+2,76,26,600,INK,'right');tx('k '+d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear(),R,106,26,500,'#33404c','right');
+  const pw=tx('ad aktuálnych partií',R,76,26,600,INK,'right');tx('Prehľ',R-pw+2,76,26,600,INK,'right');tx('k '+d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear(),R,106,26,500,'#33404c','right');
   const top=122,hh=44,rh=Math.min(97,(1083-top-hh)/Math.max(1,rows.length)),bot=top+hh+rh*rows.length,C=[L+12,L+92,L+366,R-16],SX=R-188;
   x.fillStyle='#e3edf8';x.fillRect(SX,top,R-SX,bot-top);x.fillStyle=INK;x.fillRect(L,top,R-L,hh);
   tx('Sort',C[0],top+29,20,600,'#fff');tx('Materiál a TX',C[1],top+29,20,600,'#fff');tx('Rýchlosť karde (m/min)',C[2],top+29,20,600,'#fff','left',SX-C[2]-6);tx('Smeky na flyer',C[3],top+29,20,600,'#fff','right');
