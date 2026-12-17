@@ -23,7 +23,7 @@ header .side{display:flex;align-items:center;gap:18px}
 #when{margin:0;text-align:right;color:var(--soft);line-height:1.2}
 #msg{margin:0 0 8px;padding:2px 12px;border:1.5px solid var(--soft);border-radius:8px}
 #list{border:2px solid var(--head);border-radius:10px;overflow:clip}
-.cols,.row{display:grid;grid-template-columns:84px minmax(0,2.1fr) 130px minmax(0,1.5fr) 190px minmax(0,1.9fr) 190px;align-items:center;column-gap:10px}
+.cols,.row{display:grid;grid-template-columns:84px minmax(0,2.6fr) 104px minmax(0,1.5fr) 186px minmax(0,1.9fr) 180px;align-items:center;column-gap:10px}
 .cols{background:var(--head);color:#fff;font-weight:600;font-size:20px;line-height:1.1;min-height:46px}
 .cols span{padding:0 6px}.cols span:first-child,.cols span:last-child{text-align:center}.cols span:nth-child(5){text-align:right;padding-right:18px}
 .row{position:relative;min-height:clamp(54px,calc((100dvh - 190px)/9),100px);border-top:1.5px solid var(--line)}
@@ -35,7 +35,7 @@ header .side{display:flex;align-items:center;gap:18px}
 .mat .c,.tx .c,.spd .c{min-height:46px}.smk .c{height:100%;padding:0 18px 0 6px}
 .row input.in{display:block;width:100%;height:44px;padding:0 6px;border:2.5px solid #f2a100;border-radius:6px;background:var(--field);color:var(--ink);outline:0}
 .new input.in{height:30px}
-.row .none{color:var(--soft);font-weight:500}.mat .long{font-size:24px;line-height:1.05}
+.row .none{color:var(--soft);font-weight:500}.mat .c{font-size:clamp(24px,1.75vw,32px)}.mat .long{line-height:1.05}
 .sort button{width:100%;min-height:46px;border:0;border-radius:6px;background:none;text-align:center}.sort button:hover{background:var(--tint)}
 #pop{position:fixed;z-index:9;max-height:264px;overflow-y:auto;border:2px solid var(--ink);border-radius:8px;background:var(--bg);box-shadow:0 8px 24px rgb(5 9 13/.35)}
 #pop button{display:block;width:100%;min-height:42px;padding:4px 12px;border:0;background:none;text-align:left;font-weight:600;font-size:22px}
@@ -43,8 +43,8 @@ header .side{display:flex;align-items:center;gap:18px}
 .sort{text-align:center;font-size:40px;font-weight:700;line-height:1}
 .mat{font-size:32px;font-weight:700;line-height:1.05;overflow-wrap:anywhere;padding-block:4px}
 .tx{font-size:28px;font-weight:600}
-.spd{font-size:32px;font-weight:600;line-height:1.1}
-.spd i{font-style:normal;white-space:nowrap;margin-right:16px;display:inline-block}.spd.off{font-size:26px;color:var(--soft)}
+.spd{font-size:clamp(28px,2.2vw,32px);font-weight:600;line-height:1.1}
+.spd i{font-style:normal;white-space:nowrap;display:inline-block;margin-right:12px}.spd i:last-child{margin-right:0}.spd.off{font-size:26px;color:var(--soft)}
 .smk{align-self:stretch;display:grid;align-items:center;text-align:right;background:var(--tint);color:var(--blue);font-size:46px;line-height:1;font-weight:700;white-space:nowrap}
 .new{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;font-size:24px;font-weight:600;line-height:1.1}.new .c{grid-column:1}.new [data-k=nnum]{font-size:20px;min-height:24px}
 .new .put{grid-column:2;grid-row:1/3;min-height:40px;padding:0 10px;border:1.5px solid var(--ink);border-radius:6px;background:none;font-size:18px}.new .put:hover{background:var(--act);color:#fff}
@@ -57,7 +57,7 @@ input[type=checkbox]{flex:none;width:32px;height:32px;margin:0;padding:0;accent-
 .cols{display:none}.row:first-child{border-top:0}
 .row{grid-template-columns:60px minmax(0,1fr) auto;gap:2px 10px;padding-left:4px}
 .sort{grid-row:1/5;font-size:34px}.mat{font-size:27px;padding-top:8px}.tx,.spd,.new{grid-column:2}
-.tx,.spd{font-size:22px}.lab{display:inline}.smk{grid-column:3;grid-row:1/5;font-size:34px;width:124px}.smk .c{padding-right:10px}.mat .c,.tx .c,.spd .c{min-height:36px}.new{grid-template-columns:minmax(0,1fr)}.new .put{grid-column:1;grid-row:auto;justify-self:start;margin:4px 6px 8px}
+.tx,.spd{font-size:22px}.lab{display:inline}.smk{grid-column:3;grid-row:1/5;font-size:34px;width:124px}.smk .c{padding-right:10px}.mat .c,.tx .c,.spd .c{min-height:36px}.mat .c{font-size:inherit}.new{grid-template-columns:minmax(0,1fr)}.new .put{grid-column:1;grid-row:auto;justify-self:start;margin:4px 6px 8px}
 .last{grid-column:1/-1;min-height:46px;border-left:0;border-top:1.5px solid var(--line);margin-left:-4px}.last b{display:inline}}
 </style>
 <main>
@@ -137,7 +137,7 @@ const smk=r=>str(r.a)||str(r.b)?(str(r.a)||'0')+'/'+(str(r.b)||'0'):'';
 const val=(r,k)=>k==='smk'?smk(r):str(r[k]);
 const NAME={name:'materiál',num:'TX',speed:'rýchlosť karde',smk:'smeky na flyer',nname:'ďalšia partia, materiál',nnum:'ďalšia partia, TX'},ORDER=Object.keys(NAME);
 function cell(r,k,none,lab){
-  const v=val(r,k),b=el('button','c'+(v?'':' none')+(v.length>24?' long':''));b.type='button';b.id=k+'-'+r.id;b.dataset.k=k;
+  const v=val(r,k),b=el('button','c'+(v?'':' none')+(v.length>16?' long':''));b.type='button';b.id=k+'-'+r.id;b.dataset.k=k;
   if(v&&lab)b.append(el('span',lab==='TX '&&k==='num'?'lab':'',lab));
   if(k==='speed'&&/\d/.test(v))b.append(...v.split(' ').map(x=>el('i','',x)));else b.append(v||none);
   b.setAttribute('aria-label','Zmeniť, sort '+str(r.sort)+', '+NAME[k]+': '+(v||'prázdne'));
@@ -152,7 +152,7 @@ function draw(){
     const o=el('button','',str(r.sort));o.type='button';o.id='row-'+r.id;o.title='Otvoriť všetko naraz';o.setAttribute('aria-label','Otvoriť sort '+str(r.sort));o.onclick=()=>open(r.id);
     box('sort',o);box('mat',cell(r,'name','doplniť'));box('tx',cell(r,'num','doplniť','TX '));
     box('spd'+(r.speed&&!/\d/.test(r.speed)?' off':''),cell(r,'speed','doplniť'));box('smk',cell(r,'smk','–'));
-    const has=r.nname||r.nnum,nx=[cell(r,'nname',has?str(r.name):'+ doplniť')];
+    const has=r.nname||r.nnum,nx=[cell(r,'nname',has?'rovnaký':'+ doplniť')];
     if(has){nx.push(cell(r,'nnum','+ TX','TX '));const g=el('button','put','Nasadiť');g.type='button';g.id='put-'+r.id;g.title='Ďalšia partia nahradí súčasnú';
       g.onclick=()=>{const c=now(r.id);if(c)change(r.id,swap(c),'Sort '+str(r.sort)+': nasadená ďalšia partia')};nx.push(g)}
     box('new',...nx);
@@ -285,13 +285,19 @@ $('form').onsubmit=async e=>{
 
 const read=s=>s.docs.map(d=>({...d.data(),id:d.id}));
 // Bez prihlásenia: údaje sa držia v tomto prehliadači. Začína sa stavom zo 17. 12. 2026.
-const FIRST=[["81", "302 / VIS", "12101", "2×80 1×60", "41", "133", "", "", false], ["82", "Steel Blue", "12148", "2×100 1×80", "28", "44", "Sage green", "12489", false], ["83", "Kermel / VIS", "11140", "3×80", "12", "107", "", "", false], ["84", "Polyester", "11891", "180", "14", "40", "Gris", "12291", false], ["85", "TRE 3.3", "11803", "vypradené", "24", "30", "", "11583", false], ["96", "502", "12175", "180", "60", "73", "455", "12174", false], ["57", "Conex", "12339", "150", "0", "15", "", "", false], ["58", "TRE 1.3", "11166", "140", "6", "28", "", "", false], ["59", "Viscose", "10860", "150", "15", "82", "", "", false]];
+const FIRST=[["81", "Nom N302/ViFR 50/50 blaumel", "12101", "2×80 1×60", "41", "133", "", "", false], ["82", "Nomex N307 steelblue", "12148", "2×100 1×80", "28", "44", "Sage green", "12489", false], ["83", "Kermel/ViFR 50/50 graumel", "11140", "3×80", "12", "107", "", "", false], ["84", "Polyester recycled 1,56/38 mm", "11891", "180", "14", "40", "Gris", "12291", false], ["85", "Tre CS 3,3/60 mm gl.", "11803", "vypradené", "24", "30", "", "11583", false], ["96", "Nomex C E502 1,4/50 mm", "12275", "180", "60", "73", "455", "12174", false], ["57", "Conex 2,2/51 rohw.", "12339", "150", "0", "15", "", "", false], ["58", "Tre 1,3/38 Gl.rohw.", "11166", "140", "6", "28", "", "", false], ["59", "Viscose FR 1,7/51 matt rohw.", "10860", "150", "15", "82", "", "", false]];
 let edited=false,isLocal=false;
 function localDb(){
   const K='sortiment-local',L=[];let S=null,keeps=true;
   const load=()=>{try{const t=localStorage.getItem(K);return t?JSON.parse(t):null}catch{return null}};
   S=load();
   if(!S){S={};FIRST.forEach(([sort,name,num,speed,a,b,nname,nnum,last],i)=>{S['sorts/r'+(i+1)]={order:i+1,sort,name,num,speed,a,b,nname,nnum,last,at:'2026-12-17T08:53:28.470Z'};S['materials/'+slug(name)]={name,num,speed:/\d/.test(speed)?speed:'',a,b}})}
+  // jednorazovo: skrátené názvy sa zmenia na celé podľa tabule; čo si niekto už prepísal, ostane
+  else if(!S['meta/names']){const M=[["302 / VIS", "12101", "Nom N302/ViFR 50/50 blaumel"], ["Steel Blue", "12148", "Nomex N307 steelblue"], ["Kermel / VIS", "11140", "Kermel/ViFR 50/50 graumel"], ["Polyester", "11891", "Polyester recycled 1,56/38 mm"], ["TRE 3.3", "11803", "Tre CS 3,3/60 mm gl."], ["502", "12175", "Nomex C E502 1,4/50 mm"], ["Conex", "12339", "Conex 2,2/51 rohw."], ["TRE 1.3", "11166", "Tre 1,3/38 Gl.rohw."], ["Viscose", "10860", "Viscose FR 1,7/51 matt rohw."]];
+    for(const [o,t,f] of M){const tx=x=>x==='12175'?'12275':x;
+      for(const k in S)if(k.startsWith('sorts/')&&S[k].name===o&&S[k].num===t)S[k]={...S[k],name:f,num:tx(t)};
+      const a='materials/'+slug(o),m=S[a];if(m&&m.name===o){delete S[a];S['materials/'+slug(f)]??={...m,name:f,num:tx(m.num)}}}}
+  S['meta/names']={v:1};
   const store=()=>{try{localStorage.setItem(K,JSON.stringify(S));keeps=localStorage.getItem(K)!=null}catch{keeps=false}};store();
   const snap=c=>({docs:Object.entries(S).filter(([k])=>k.startsWith(c+'/')).map(([k,d])=>({id:k.slice(c.length+1),data:()=>d})),metadata:{fromCache:false}});
   const tell=()=>L.forEach(([c,f])=>f(snap(c)));
@@ -309,7 +315,7 @@ function connect(d,loc){
     const list=read(s).sort((a,b)=>(a.order??0)-(b.order??0)),cached=!!s.metadata?.fromCache;
     if(cached&&!list.length)return;
     if(n)later=list;else{rows=list;draw()}
-    if(!cached){clearTimeout(wait);live=true;say(list.length?note:'Zatiaľ tu nie sú žiadne sorty.');if(!loc)try{localStorage.setItem(KEY,JSON.stringify(list))}catch{}}
+    if(!cached){clearTimeout(wait);live=true;if(own&&loc&&d.keeps()&&!$('keepNote'))$('hint').append(Object.assign(el('span','',' '+note),{id:'keepNote'}));say(list.length?(own&&loc&&d.keeps()?'':note):'Zatiaľ tu nie sú žiadne sorty.');if(!loc)try{localStorage.setItem(KEY,JSON.stringify(list))}catch{}}
     if(pending&&live){const p=pending;pending=null;p.k?edit(p.id,p.k,p.v):open(p.id,p.v)}
   },bad);
   d.collection('materials').onSnapshot(s=>{if(n||!mine())return;mats=read(s).sort((a,b)=>str(a.name).localeCompare(str(b.name),'sk'));if($('dlg').open)drawMats()},()=>{});
@@ -334,21 +340,22 @@ async function sheet(){
   const tx=(t,X,Y,z,w,col,al='left',max)=>{font(z,w);while(max&&z>12&&x.measureText(t).width>max)font(--z,w);x.fillStyle=col;x.textAlign=al;x.fillText(t,X,Y);return x.measureText(t).width};
   const INK='#14202b',SOFT='#4a5662',L=40,R=754,d=new Date();
   tx('Sortiment',L-2,104,88,700,INK);
-  tx('Prehľad materiálu',R,76,26,600,INK,'right');tx('k '+d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear(),R,106,26,500,'#33404c','right');
+  const pw=tx('ad materiálu',R,76,26,600,INK,'right');tx('Prehľ',R-pw+2,76,26,600,INK,'right');tx('k '+d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear(),R,106,26,500,'#33404c','right');
   const top=122,hh=44,rh=Math.min(97,(1083-top-hh)/Math.max(1,rows.length)),bot=top+hh+rh*rows.length,C=[L+12,L+92,L+366,R-16],SX=R-188;
   x.fillStyle='#e3edf8';x.fillRect(SX,top,R-SX,bot-top);x.fillStyle=INK;x.fillRect(L,top,R-L,hh);
   tx('Sort',C[0],top+29,20,600,'#fff');tx('Materiál a TX',C[1],top+29,20,600,'#fff');tx('Rýchlosť karde (m/min)',C[2],top+29,20,600,'#fff','left',SX-C[2]-6);tx('Smeky na flyer',C[3],top+29,20,600,'#fff','right');
-  const k=rh/97;
+  const k=rh/97,w=C[2]-C[1]-12;
+  let nz=32*k;for(;nz>22.5*k;nz-=.5){font(nz,700);if(rows.every(v=>x.measureText(str(v.name)).width<=w))break}
   rows.forEach((v,i)=>{
     const y=top+hh+rh*i,m=y+rh/2;
     if(i){x.strokeStyle='#b9c2cc';x.lineWidth=1.5;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke()}
     tx(str(v.sort),C[0],m+15*k,44*k,700,INK,'left',70);
-    const w=C[2]-C[1]-12,nx=v.nname||v.nnum?'ďalšia '+[str(v.nname),v.nnum?'TX '+str(v.nnum):''].filter(Boolean).join(' '):'';
+    const nx=v.nname||v.nnum?'ďalšia '+[str(v.nname),v.nnum?'TX '+str(v.nnum):''].filter(Boolean).join(' '):'';
     // dlhý názov: zmenší sa, a keď treba, rozdelí na dva riadky
-    const name=str(v.name)||'–';let a=name,b='',z=24*k;font(z,700);
+    const name=str(v.name)||'–';let a=name,b='',z=nz;font(z,700);
     if(x.measureText(name).width>w)for(;z>11;z--){font(z,700);const p=name.split(' ');a='';while(p.length&&x.measureText(a+p[0]).width<=w)a+=p.shift()+' ';b=p.join(' ');if(a&&x.measureText(b).width<=w)break}
     if(!a){a=name;b=''}
-    if(b){tx(a.trim(),C[1],y+27*k,z,700,INK,'left',w);tx(b,C[1],y+51*k,z,700,INK,'left',w)}else tx(name,C[1],y+43*k,35*k,700,INK,'left',w);
+    if(b){tx(a.trim(),C[1],y+27*k,z,700,INK,'left',w);tx(b,C[1],y+51*k,z,700,INK,'left',w)}else tx(name,C[1],y+42*k,nz,700,INK,'left',w);
     let X=C[1];const Y=y+(b?80:77)*k;
     if(v.num)X+=tx('TX '+str(v.num),X,Y,22*k,500,'#33404c')+10;
     if(nx){const room=C[2]-8-X;let z=18*k;font(z,600);while(z>11&&x.measureText(nx).width+14>room)font(--z,600);const q=x.measureText(nx).width;x.strokeStyle=INK;x.lineWidth=1.4;x.strokeRect(X,Y-18*k,q+12,24*k);x.fillStyle=INK;x.textAlign='left';x.fillText(nx,X+6,Y)}
