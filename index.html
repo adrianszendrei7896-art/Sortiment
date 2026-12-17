@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sortiment</title>
+<meta name="claude:search" content="Prehľad sortov v pradiarni pre počítač: pri každom sorte je materiál, TX číslo, rýchlosť karde, smeky na flyer, ďalšia partia a zaškrtnutie posledných balíkov pri páse. Kliknutím na údaj sa dá prepísať priamo v tabuľke a uloží sa. Prehľad sa dá vytlačiť na A4. Vyzerá ako široká tabuľka s veľkými číslami a modrým stĺpcom. Iné názvy: prehľad materiálu, tabuľka kardov.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10181f);--ink:light-dark(#14202b,#f1f5f8);--soft:light-dark(#4a5662,#a9b6c2);--line:light-dark(#b9c2cc,#33414e);--head:light-dark(#14202b,#05090d);--tint:light-dark(#e3edf8,#15314f);--blue:light-dark(#0b3f78,#a9d0ff);--act:light-dark(#0b3f78,#2f7fd6);--field:light-dark(#fff,#18232d);--bad:light-dark(#a3211b,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f2a100;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:1760px;margin:auto;padding:14px clamp(14px,2vw,36px) 24px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:10px}
+h1{margin:0;font-size:52px;font-weight:700;line-height:.95}
+header .side{display:flex;align-items:center;gap:18px}
+#when{margin:0;text-align:right;color:var(--soft);line-height:1.2}
+#msg{margin:0 0 8px;padding:2px 12px;border:1.5px solid var(--soft);border-radius:8px}
+#list{border:2px solid var(--head);border-radius:10px;overflow:clip}
+.cols,.row{display:grid;grid-template-columns:84px minmax(0,2.1fr) 130px minmax(0,1.5fr) 190px minmax(0,1.9fr) 190px;align-items:center;column-gap:10px}
+.cols{background:var(--head);color:#fff;font-weight:600;font-size:20px;line-height:1.1;min-height:46px}
+.cols span{padding:0 6px}.cols span:first-child,.cols span:last-child{text-align:center}.cols span:nth-child(5){text-align:right;padding-right:18px}
+.row{position:relative;min-height:clamp(54px,calc((100dvh - 190px)/9),100px);border-top:1.5px solid var(--line)}
+.row:hover{background:light-dark(#f2f5f8,#18232d)}
+.row button,.row input.in{font:inherit;line-height:inherit;color:inherit;text-align:inherit}
+.c{display:block;width:100%;min-height:26px;margin:0;padding:0 6px;border:0;border-radius:6px;background:none;cursor:text;overflow-wrap:anywhere}
+.c:hover{box-shadow:inset 0 0 0 2px var(--soft);background:var(--field)}
+.c:focus-visible,.sort button:focus-visible{outline-offset:-2px}
+.mat .c,.tx .c,.spd .c{min-height:46px}.smk .c{height:100%;padding:0 18px 0 6px}
+.row input.in{display:block;width:100%;height:44px;padding:0 6px;border:2.5px solid #f2a100;border-radius:6px;background:var(--field);color:var(--ink);outline:0}
+.new input.in{height:30px}
+.row .none{color:var(--soft);font-weight:500}.mat .long{font-size:24px;line-height:1.05}
+.sort button{width:100%;min-height:46px;border:0;border-radius:6px;background:none;text-align:center}.sort button:hover{background:var(--tint)}
+#pop{position:fixed;z-index:9;max-height:264px;overflow-y:auto;border:2px solid var(--ink);border-radius:8px;background:var(--bg);box-shadow:0 8px 24px rgb(5 9 13/.35)}
+#pop button{display:block;width:100%;min-height:42px;padding:4px 12px;border:0;background:none;text-align:left;font-weight:600;font-size:22px}
+#pop button:hover,#pop button.on{background:var(--tint)}
+.sort{text-align:center;font-size:40px;font-weight:700;line-height:1}
+.mat{font-size:32px;font-weight:700;line-height:1.05;overflow-wrap:anywhere;padding-block:4px}
+.tx{font-size:28px;font-weight:600}
+.spd{font-size:32px;font-weight:600;line-height:1.1}
+.spd i{font-style:normal;white-space:nowrap;margin-right:16px;display:inline-block}.spd.off{font-size:26px;color:var(--soft)}
+.smk{align-self:stretch;display:grid;align-items:center;text-align:right;background:var(--tint);color:var(--blue);font-size:46px;line-height:1;font-weight:700;white-space:nowrap}
+.new{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;font-size:24px;font-weight:600;line-height:1.1}.new .c{grid-column:1}.new [data-k=nnum]{font-size:20px;min-height:24px}
+.new .put{grid-column:2;grid-row:1/3;min-height:40px;padding:0 10px;border:1.5px solid var(--ink);border-radius:6px;background:none;font-size:18px}.new .put:hover{background:var(--act);color:#fff}
+.last{position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:0 12px;font-size:21px;line-height:1.05;cursor:pointer;border-left:1.5px solid var(--line)}
+.last:hover{background:var(--tint)}
+input[type=checkbox]{flex:none;width:32px;height:32px;margin:0;padding:0;accent-color:#14202b;cursor:pointer}
+.last b,.lab{display:none}.row.is .last{background:#ffc93c;color:#14202b}.row.is .last b{display:inline;font-weight:700}
+#hint{color:var(--soft);margin:10px 2px 0}
+@media(max-width:1000px){
+.cols{display:none}.row:first-child{border-top:0}
+.row{grid-template-columns:60px minmax(0,1fr) auto;gap:2px 10px;padding-left:4px}
+.sort{grid-row:1/5;font-size:34px}.mat{font-size:27px;padding-top:8px}.tx,.spd,.new{grid-column:2}
+.tx,.spd{font-size:22px}.lab{display:inline}.smk{grid-column:3;grid-row:1/5;font-size:34px;width:124px}.smk .c{padding-right:10px}.mat .c,.tx .c,.spd .c{min-height:36px}.new{grid-template-columns:minmax(0,1fr)}.new .put{grid-column:1;grid-row:auto;justify-self:start;margin:4px 6px 8px}
+.last{grid-column:1/-1;min-height:46px;border-left:0;border-top:1.5px solid var(--line);margin-left:-4px}.last b{display:inline}}
+</style>
+<main>
+<header><h1>Sortiment</h1><div class="side"><p id="when"></p><button class="btn" type="button" id="toPrint">Vytlačiť na A4</button></div></header>
+<p id="msg" role="status">Načítavam…</p>
+<div id="list" hidden><div class="cols" aria-hidden="true"><span>Sort</span><span>Materiál</span><span>TX</span><span>Rýchlosť karde (m/min)</span><span>Smeky na flyer</span><span>Ďalšia partia</span><span>Posledné balíky pri páse</span></div><div id="rows"></div></div>
+<p id="hint" hidden>Klikni priamo na údaj a prepíš ho. Enter uloží, Tab prejde na ďalší, Esc zruší. Klik na číslo sortu otvorí všetko naraz.</p>
+</main>
+
+<style>
+dialog{width:min(920px,100%);max-width:100%;max-height:94dvh;margin:auto;padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(5 9 13/.62)}
+
+form{padding:18px 26px 0;display:grid;gap:11px}
+h2{margin:0;font-size:34px;line-height:1}
+label,legend{display:block;font-weight:600;margin-bottom:4px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+input{width:100%;height:50px;padding:0 12px;font-size:22px;border:1.5px solid var(--soft);border-radius:8px;background:var(--field)}
+.smin{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-size:34px;font-weight:700}
+.smin input{height:60px;font-size:34px;font-weight:700;text-align:center;color:var(--blue);background:var(--tint)}
+.with{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.btn{min-height:48px;padding:0 16px;border:1.5px solid var(--ink);border-radius:8px;background:none;font-weight:600;font-size:19px}
+.go{background:var(--act);border-color:var(--act);color:#fff}
+#saved{display:flex;flex-wrap:wrap;gap:8px;max-height:156px;overflow-y:auto}
+#saved div{display:flex;flex:none;border:1.5px solid var(--line);border-radius:8px;overflow:clip}
+#saved button{min-height:44px;border:0;background:none;padding:0 12px;font-weight:600}
+#saved button+button{border-left:1.5px solid var(--line);width:44px;padding:0;color:var(--soft);font-size:24px}
+#saved button:focus-visible{outline-offset:-3px}
+#err{margin:0;color:var(--bad);font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px 26px;align-items:end}
+.chk{display:flex;align-items:center;gap:12px;min-height:50px;margin:0;font-size:22px;cursor:pointer}
+.end{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:8px 0 16px;background:var(--bg)}
+#pv{width:min(980px,100%)}#pv .in2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;padding:20px 24px}
+#pv img{display:block;width:100%;height:auto;max-height:84dvh;object-fit:contain;object-position:top;background:#fff;border:1px solid #b9c2cc}
+#pv .side2{display:flex;flex-direction:column;gap:12px}#pv p,#pv ol{margin:0;font-size:20px}#pv ol{padding-left:24px}#pv li{margin-bottom:6px}
+@media(max-width:700px){#pv .in2{grid-template-columns:minmax(0,1fr)}#pv img{max-height:60dvh}header .side{flex-direction:column;align-items:flex-end;gap:6px}}
+#sheet{display:none}
+@media print{@page{size:A4 portrait;margin:0}html,body{background:#fff;margin:0}body>*:not(#sheet){display:none!important}#sheet{display:block}#sheet img{display:block;width:210mm;height:296mm}}
+#toast{position:fixed;z-index:10;left:50%;top:10px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 18px;border-radius:10px;background:#14202b;color:#fff;border:1px solid #5d6c7a;white-space:nowrap}
+#toast button{min-height:44px;border:0;background:none;color:#a9d0ff;font-weight:700;padding:0 12px}
+@media(min-width:800px){.three{grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) auto;align-items:end}.three .btn{height:50px}}
+</style>
+<div id="pop" hidden></div>
+<dialog id="dlg" aria-labelledby="ttl"><form id="form" autocomplete="off" novalidate>
+<h2 id="ttl"></h2>
+<fieldset id="savedBox"><legend>Uložené materiály</legend><div id="saved"></div></fieldset>
+<div class="two"><div><label for="f-name">Materiál (celý názov)</label><input id="f-name" maxlength="120"></div><div><label for="f-num">TX číslo</label><input id="f-num" maxlength="30" placeholder="napr. 11583"></div></div>
+<div class="pair"><div><label for="f-speed">Rýchlosť karde (m/min)</label><div class="with"><input id="f-speed" maxlength="60" placeholder="180 alebo 2x80 1x60"><button class="btn" type="button" id="spun">Vypradené</button></div></div>
+<fieldset><legend>Smeky na flyer</legend><div class="smin"><input id="f-a" aria-label="Smeky, prvé číslo" maxlength="5" inputmode="numeric"><span>/</span><input id="f-b" aria-label="Smeky, druhé číslo" maxlength="5" inputmode="numeric"></div></fieldset></div>
+<div class="two three"><div><label for="f-nname">Ďalšia partia, materiál (celý názov)</label><input id="f-nname" maxlength="120"></div><div><label for="f-nnum">Ďalšia partia, TX</label><input id="f-nnum" maxlength="30"></div><button class="btn" type="button" id="swap">Nasadiť ďalšiu</button></div>
+<div class="pair"><label class="chk"><input type="checkbox" id="f-last">Posledné balíky pri páse</label><div><label for="f-sort">Číslo sortu</label><input id="f-sort" maxlength="10"></div></div>
+<p id="err" role="alert" hidden></p>
+<div class="end"><button class="btn" type="button" id="cancel">Zrušiť</button><button class="btn go" id="save">Uložiť</button></div>
+</form></dialog>
+<dialog id="pv" aria-labelledby="pvt"><div class="in2"><img id="pvi" alt="Náhľad prehľadu sortov na A4">
+<div class="side2"><h2 id="pvt">Tlač na A4</h2>
+<button class="btn go" type="button" id="doPrint" hidden>Vytlačiť</button>
+<button class="btn go" type="button" id="doPdf" hidden>Uložiť PDF</button><p id="pdfHelp" hidden>Uložené PDF otvor a daj Ctrl + P.</p>
+<div id="byHand" hidden><p>Tento prehliadač tu nedovolí tlačiť priamo, pôjde to cez obrázok:</p><ol><li>Klikni pravým tlačidlom na náhľad.</li><li>Vyber „Uložiť obrázok ako“.</li><li>Otvor ho a daj Ctrl + P, papier A4.</li></ol></div>
+<p id="pvErr" role="alert" hidden></p><button class="btn" type="button" id="pvClose">Zavrieť</button></div></div></dialog>
+<div id="sheet" aria-hidden="true"></div>
+<div id="toast" role="status" hidden><span id="tt"></span><button type="button" id="undo">Vrátiť späť</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='sortiment-cache',F=['name','num','speed','a','b','nname','nnum','sort'];
+let db=null,live=false,rows=[],mats=[],cur=null,undo=null,timer=0,q=Promise.resolve(),n=0,later=null,ed=null,down=false,dirty=false;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const say=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
+const str=v=>v==null?'':String(v);
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+const speed=s=>s.trim().replace(/m\s*\/\s*min/gi,'').replace(/(\d)\s*[x*×]\s*(\d)/gi,'$1×$2').replace(/[,;+\s]+/g,' ').trim();
+const stamp=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('sk-SK',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+
+const smk=r=>str(r.a)||str(r.b)?(str(r.a)||'0')+'/'+(str(r.b)||'0'):'';
+const val=(r,k)=>k==='smk'?smk(r):str(r[k]);
+const NAME={name:'materiál',num:'TX',speed:'rýchlosť karde',smk:'smeky na flyer',nname:'ďalšia partia, materiál',nnum:'ďalšia partia, TX'},ORDER=Object.keys(NAME);
+function cell(r,k,none,lab){
+  const v=val(r,k),b=el('button','c'+(v?'':' none')+(v.length>24?' long':''));b.type='button';b.id=k+'-'+r.id;b.dataset.k=k;
+  if(v&&lab)b.append(el('span',lab==='TX '&&k==='num'?'lab':'',lab));
+  if(k==='speed'&&/\d/.test(v))b.append(...v.split(' ').map(x=>el('i','',x)));else b.append(v||none);
+  b.setAttribute('aria-label','Zmeniť, sort '+str(r.sort)+', '+NAME[k]+': '+(v||'prázdne'));
+  b.onclick=()=>edit(r.id,k);return b}
+function draw(){
+  if(ed||down){dirty=true;return}
+  dirty=false;
+  $('list').hidden=$('hint').hidden=!rows.length;
+  const foc=document.activeElement?.id;
+  $('rows').replaceChildren(...rows.map(r=>{
+    const d=el('div','row'+(r.last?' is':'')),box=(c,...x)=>{const e=el('span',c);e.append(...x);d.append(e)};
+    const o=el('button','',str(r.sort));o.type='button';o.id='row-'+r.id;o.title='Otvoriť všetko naraz';o.setAttribute('aria-label','Otvoriť sort '+str(r.sort));o.onclick=()=>open(r.id);
+    box('sort',o);box('mat',cell(r,'name','doplniť'));box('tx',cell(r,'num','doplniť','TX '));
+    box('spd'+(r.speed&&!/\d/.test(r.speed)?' off':''),cell(r,'speed','doplniť'));box('smk',cell(r,'smk','–'));
+    const has=r.nname||r.nnum,nx=[cell(r,'nname',has?str(r.name):'+ doplniť')];
+    if(has){nx.push(cell(r,'nnum','+ TX','TX '));const g=el('button','put','Nasadiť');g.type='button';g.id='put-'+r.id;g.title='Ďalšia partia nahradí súčasnú';
+      g.onclick=()=>{const c=now(r.id);if(c)change(r.id,swap(c),'Sort '+str(r.sort)+': nasadená ďalšia partia')};nx.push(g)}
+    box('new',...nx);
+    const l=el('label','last'),c=el('input');c.type='checkbox';c.id='last-'+r.id;c.checked=!!r.last;
+    c.setAttribute('aria-label','Posledné balíky pri páse, sort '+str(r.sort));
+    c.onchange=()=>{const on=c.checked,w=now(r.id);down=false;
+      if(change(r.id,{last:on},'Sort '+str(r.sort)+': posledné balíky '+(on?'zaškrtnuté':'zrušené'))&&on&&!w.nname&&!w.nnum)edit(r.id,'nname')};
+    l.append(c,el('b','','Posledné balíky'));d.append(l);return d}));
+  if(foc&&foc.includes('-r'))$(foc)?.focus();
+  const last=rows.map(r=>str(r.at)).sort().pop();
+  $('when').replaceChildren();if(last&&stamp(last))$('when').append('Posledná zmena',el('br'),stamp(last));
+}
+const tidy=s=>s.replace(/^\s*TX\s*[:.]?\s*/i,'');
+const get=()=>{const o=Object.fromEntries(F.map(k=>[k,$('f-'+k).value.trim()]));o.num=tidy(o.num);o.nnum=tidy(o.nnum);o.last=$('f-last').checked;return o};
+const put=o=>{for(const k of F)if(k in o)$('f-'+k).value=str(o[k]);if('last' in o)$('f-last').checked=!!o.last;swapShow()};
+const swapShow=()=>{$('swap').hidden=!($('f-nname').value.trim()||$('f-nnum').value.trim())};
+const fail=t=>{$('err').hidden=!t;$('err').textContent=t||'';if(t)$('err').scrollIntoView({block:'nearest'})};
+function open(id,vals){
+  const r=rows.find(x=>x.id===id);if(!r)return;
+  cur=id;$('ttl').textContent='Sort '+str(r.sort);put({...Object.fromEntries(F.map(k=>[k,str(r[k])])),last:!!r.last});if(vals)put(vals);
+  fail('');drawMats();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+}
+function drawMats(){
+  $('savedBox').hidden=!mats.length;
+  $('saved').replaceChildren(...mats.map(m=>{
+    const d=el('div'),p=el('button','',str(m.name)),x=el('button','','×');p.type=x.type='button';
+    p.onclick=()=>{put({name:m.name,num:m.num,speed:m.speed,a:m.a,b:m.b});fail('')};
+    x.setAttribute('aria-label','Odstrániť '+str(m.name)+' z uložených');
+    x.onclick=()=>run([['delete','materials/'+m.id]],'Odstránené: '+str(m.name));
+    d.append(p,x);return d}));
+}
+const clean=o=>{const {id,...d}=o;return d};
+const now=id=>rows.find(x=>x.id===id);
+const sav=n=>mats.find(m=>m.id===slug(n));
+// ďalšia partia nahradí súčasnú; uložený materiál si prinesie svoju rýchlosť a smeky
+function swap(v){
+  const name=str(v.nname)||str(v.name),k=sav(name),own=v.nname&&k;
+  const sp=own&&k.speed?k.speed:/\d/.test(str(v.speed))?v.speed:str(k?.speed);
+  return {name,num:str(v.nnum),speed:sp,a:own?str(k.a):str(v.a),b:own?str(k.b):str(v.b),nname:'',nnum:'',last:false}}
+const keep=(v,at)=>['set','materials/'+slug(str(v.name)),{name:str(v.name),num:str(v.num),speed:/\d/.test(str(v.speed))?str(v.speed):str(sav(str(v.name))?.speed),a:str(v.a),b:str(v.b),at}];
+const ready=()=>{if(db&&live)return true;const t='Ešte nie som pripojený, skús o chvíľu.';$('dlg').open?fail(t):toast(t,null);return false};
+const local=(path,d)=>{const [c,id]=path.split('/'),put=l=>{const i=l.findIndex(x=>x.id===id);if(!d)return l.filter(x=>x.id!==id);const o={...d,id};return i<0?[...l,o]:l.map(x=>x.id===id?o:x)};
+  if(c==='sorts')rows=put(rows).sort((a,b)=>(a.order??0)-(b.order??0));else mats=put(mats).sort((a,b)=>str(a.name).localeCompare(str(b.name),'sk'))};
+// zmena sa ukáže hneď a zápisy idú po jednom za sebou
+function run(ops,text,isUndo){
+  if(!ready())return Promise.resolve(false);
+  const back=ops.map(([,path])=>{const [c,id]=path.split('/'),o=(c==='sorts'?rows:mats).find(x=>x.id===id);return o?['set',path,clean(o)]:['delete',path]});
+  for(const [k,path,d] of ops)local(path,k==='delete'?null:d);
+  n++;draw();toast(text,isUndo?null:back);
+  const job=q.then(async()=>{
+    try{for(const [k,path,d] of ops)await (k==='delete'?db.doc(path).delete():db.doc(path).set(d));return true}
+    catch(e){for(const [k,path,d] of back)local(path,k==='delete'?null:d);
+      const t=isLocal?'Neuložilo sa, tento prehliadač nedovolí ukladať.':'Neuložilo sa. Skontroluj internet; meniť môže len majiteľ a ten, komu dal právo upravovať.';$('dlg').open?fail(t):toast(t,null);return false}
+    finally{n--;if(!n&&later){rows=later;later=null}draw()}});
+  q=job;return job}
+function change(id,patch,text){
+  const r=now(id);if(!r||!ready()){draw();return false}
+  const at=new Date().toISOString(),v={...clean(r),...patch,at},ops=[['set','sorts/'+id,v]];
+  if(['name','num','speed','a','b'].some(k=>k in patch)&&v.name)ops.push(keep(v,at));
+  run(ops,text);return true}
+
+function edit(id,k,start){
+  if(ed)finish(true);down=false;if(dirty)draw();
+  const r=now(id),b=$(k+'-'+id)||(k==='nnum'?$('nname-'+id):null);if(!r||!b)return;
+  const i=el('input','in');i.id='in-cell';i.maxLength=k==='smk'?11:120;i.autocomplete='off';i.value=start??val(r,k);
+  i.setAttribute('aria-label','Sort '+str(r.sort)+', '+NAME[k]);i.placeholder=k==='nname'?'materiál':k==='nnum'?'TX':k==='smk'?'28/44':'';
+  ed={id,k,i,from:val(r,k)};b.replaceWith(i);i.focus();i.select();
+  i.onkeydown=e=>{
+    const opts=[...$('pop').children],on=opts.findIndex(x=>x.className==='on');
+    if(e.key==='Escape'){e.preventDefault();finish(false);$(k+'-'+id)?.focus()}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!opts.length)return;e.preventDefault();opts[on]?.classList.remove('on');const t=opts[(on+(e.key==='ArrowDown'?1:on<0?0:-1)+opts.length)%opts.length];t.className='on';t.scrollIntoView({block:'nearest'})}
+    else if(e.key==='Enter'){e.preventDefault();if(on>=0)i.value=opts[on].textContent;const ok=finish(true);if(ok&&k==='nname'&&now(id)?.nname)edit(id,'nnum');else if(ok)$(k+'-'+id)?.focus()}
+    else if(e.key==='Tab'){e.preventDefault();if(!finish(true))return;
+      let c=ORDER.indexOf(k)+(e.shiftKey?-1:1),x=rows.findIndex(z=>z.id===id);
+      if(c<0){c=ORDER.length-1;x--}if(c>=ORDER.length||(ORDER[c]==='nnum'&&!now(rows[x]?.id)?.nname&&!now(rows[x]?.id)?.nnum)){if(e.shiftKey)c--;else{c=0;x++}}
+      if(rows[x])edit(rows[x].id,ORDER[c])}};
+  i.oninput=()=>pop(true);i.onblur=()=>{if(ed?.i===i)finish(true)};pop(false);
+}
+function pop(filter){
+  const {i,k,id}=ed,w=slug(i.value);
+  let l=k==='name'||k==='nname'?mats.map(m=>str(m.name)):k==='speed'?['vypradené',...new Set(mats.map(m=>str(m.speed)).filter(Boolean))]:[];
+  if(filter&&i.value.trim())l=l.filter(x=>slug(x).includes(w));
+  $('pop').replaceChildren(...l.map(x=>{const b=el('button','',x);b.type='button';b.tabIndex=-1;b.onmousedown=e=>e.preventDefault();
+    b.onclick=()=>{i.value=x;finish(true);if(k==='nname')edit(id,'nnum')};return b}));
+  place();
+}
+function place(){
+  const p=$('pop'),m=p.children.length;p.hidden=!m;if(!m)return;
+  const c=ed.i.getBoundingClientRect(),h=Math.min(264,m*42+4),up=c.bottom+h+8>innerHeight&&c.top>innerHeight-c.bottom;
+  p.style.cssText=`left:${c.left}px;width:${Math.max(c.width,220)}px;max-height:${Math.max(88,Math.min(264,(up?c.top:innerHeight-c.bottom)-10))}px;`+(up?`bottom:${innerHeight-c.top+4}px`:`top:${c.bottom+4}px`);
+}
+function finish(save){
+  if(!ed)return true;
+  const {id,k,i,from}=ed,r=now(id);let v=i.value.trim().replace(/\s+/g,' ');ed=null;$('pop').hidden=true;dirty=true;
+  const bad=t=>{draw();toast(t,null);return false};
+  if(!save||!r||v===from){draw();return true}
+  if(k==='num'||k==='nnum')v=tidy(v);if(k==='speed')v=speed(v);
+  if(k==='name'&&!v)return bad('Materiál nemôže ostať prázdny.');
+  let patch={[k]:v},text='Sort '+str(r.sort)+': uložené';
+  if(k==='smk'){const m=v.match(/^(\d+)\D+(\d+)$/);if(v&&!m)return bad('Smeky napíš ako dve čísla, napríklad 28/44.');patch={a:m?m[1]:'',b:m?m[2]:''}}
+  if(k==='name'){const m=sav(v);if(m&&m.id!==slug(str(r.name))){patch={name:str(m.name),num:str(m.num),speed:str(m.speed),a:str(m.a),b:str(m.b)};text='Sort '+str(r.sort)+': '+str(m.name)+' aj s uloženými údajmi'}}
+  return change(id,patch,text);
+}
+addEventListener('pointerdown',()=>down=true,true);
+for(const t of ['pointerup','pointercancel'])addEventListener(t,()=>setTimeout(()=>{down=false;if(dirty)draw()},60),true);
+addEventListener('scroll',e=>{if(ed&&e.target!==$('pop'))place()},true);
+
+function toast(t,back){
+  undo=back;$('tt').textContent=t;$('undo').hidden=!back;
+  const host=$('dlg').open?$('dlg'):document.body;host.append($('toast'));
+  $('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,8000);
+}
+$('undo').onclick=()=>{const u=undo;$('toast').hidden=true;if(u)run(u,'Vrátené späť',true)};
+$('f-nname').oninput=$('f-nnum').oninput=swapShow;
+$('spun').onclick=()=>{$('f-speed').value='vypradené'};
+$('swap').onclick=()=>{put(swap(get()));$('dlg').scrollTop=0};
+$('cancel').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>{cur=null;document.body.append($('toast'))});
+$('form').onsubmit=async e=>{
+  e.preventDefault();const r=rows.find(x=>x.id===cur);if(!r)return;
+  const v=get();v.speed=speed(v.speed);
+  if(!v.name){fail('Napíš názov materiálu.');$('f-name').focus();return}
+  if(!v.sort){fail('Napíš číslo sortu.');$('f-sort').focus();return}
+  const at=new Date().toISOString();
+  $('save').disabled=true;
+  const ok=await run([['set','sorts/'+r.id,{...v,order:r.order??0,at}],keep(v,at)],'Sort '+v.sort+' uložený');
+  $('save').disabled=false;
+  if(ok){$('dlg').close();$('row-'+r.id)?.focus()}
+};
+
+const read=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+// Bez prihlásenia: údaje sa držia v tomto prehliadači. Začína sa stavom zo 17. 12. 2026.
+const FIRST=[["81", "302 / VIS", "12101", "2×80 1×60", "41", "133", "", "", false], ["82", "Steel Blue", "12148", "2×100 1×80", "28", "44", "Sage green", "12489", false], ["83", "Kermel / VIS", "11140", "3×80", "12", "107", "", "", false], ["84", "Polyester", "11891", "180", "14", "40", "Gris", "12291", false], ["85", "TRE 3.3", "11803", "vypradené", "24", "30", "", "11583", false], ["96", "502", "12175", "180", "60", "73", "455", "12174", false], ["57", "Conex", "12339", "150", "0", "15", "", "", false], ["58", "TRE 1.3", "11166", "140", "6", "28", "", "", false], ["59", "Viscose", "10860", "150", "15", "82", "", "", false]];
+let edited=false,isLocal=false;
+function localDb(){
+  const K='sortiment-local',L=[];let S=null,keeps=true;
+  const load=()=>{try{const t=localStorage.getItem(K);return t?JSON.parse(t):null}catch{return null}};
+  S=load();
+  if(!S){S={};FIRST.forEach(([sort,name,num,speed,a,b,nname,nnum,last],i)=>{S['sorts/r'+(i+1)]={order:i+1,sort,name,num,speed,a,b,nname,nnum,last,at:'2026-12-17T08:53:28.470Z'};S['materials/'+slug(name)]={name,num,speed:/\d/.test(speed)?speed:'',a,b}})}
+  const store=()=>{try{localStorage.setItem(K,JSON.stringify(S));keeps=localStorage.getItem(K)!=null}catch{keeps=false}};store();
+  const snap=c=>({docs:Object.entries(S).filter(([k])=>k.startsWith(c+'/')).map(([k,d])=>({id:k.slice(c.length+1),data:()=>d})),metadata:{fromCache:false}});
+  const tell=()=>L.forEach(([c,f])=>f(snap(c)));
+  addEventListener('storage',e=>{if(e.key===K){const x=load();if(x){S=x;tell()}}});
+  const write=async f=>{S=load()||S;f();store();edited=true;if(!keeps)throw 0;tell()};
+  return {keeps:()=>keeps,collection:c=>({onSnapshot(f){L.push([c,f]);f(snap(c))}}),doc:p=>({set:d=>write(()=>S[p]=d),delete:()=>write(()=>delete S[p])})};
+}
+function connect(d,loc){
+  db=d;isLocal=loc;live=false;
+  const mine=()=>db===d,bad=()=>{if(mine()){live=false;say('Spojenie vypadlo. Skontroluj internet a otvor stránku znova.')}};
+  const wait=loc?0:setTimeout(()=>{if(mine()&&!live)say('Nedarí sa pripojiť. Skontroluj internet.')},10000);
+  const note=loc?(d.keeps()?(own?'Zmeny':'Bez prihlásenia: zmeny')+' sa ukladajú len v tomto počítači a prehliadači.':'Tento prehliadač nedovolí ukladať, zmeny sa neuchovajú. Skús bežné okno (nie anonymné).'):'';
+  d.collection('sorts').onSnapshot(s=>{
+    if(!mine())return;
+    const list=read(s).sort((a,b)=>(a.order??0)-(b.order??0)),cached=!!s.metadata?.fromCache;
+    if(cached&&!list.length)return;
+    if(n)later=list;else{rows=list;draw()}
+    if(!cached){clearTimeout(wait);live=true;say(list.length?note:'Zatiaľ tu nie sú žiadne sorty.');if(!loc)try{localStorage.setItem(KEY,JSON.stringify(list))}catch{}}
+    if(pending&&live){const p=pending;pending=null;p.k?edit(p.id,p.k,p.v):open(p.id,p.v)}
+  },bad);
+  d.collection('materials').onSnapshot(s=>{if(n||!mine())return;mats=read(s).sort((a,b)=>str(a.name).localeCompare(str(b.name),'sk'));if($('dlg').open)drawMats()},()=>{});
+}
+async function start(){
+  const loc=()=>{if(!db)connect(localDb(),true)};
+  if(!window.claude?.use){loc();return}
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(c)&&c.length){rows=c;draw();say('Pripájam sa, zatiaľ vidíš posledný uložený stav.')}}catch{}
+  // kto tu už bol prihlásený, čaká na spoločné údaje dlhšie
+  const t=setTimeout(loc,rows.length?20000:6000);
+  let d=null;try{d=await window.claude.use('db')}catch{}
+  clearTimeout(t);
+  if(!d)loc();else if(!db||(isLocal&&!edited&&!ed&&!$('dlg').open))connect(d,false);
+}
+// ---- A4: hárok sa nakreslí na plátno, z neho je náhľad, tlač aj PDF
+let downloads=null;
+async function sheet(){
+  const Z=2.5,W=794,H=1123,c=el('canvas');c.width=W*Z;c.height=H*Z;
+  try{await Promise.race([Promise.all([500,600,700].map(w=>document.fonts.load(w+' 30px "Barlow Condensed"','Ľľščťžýáíé09×'))),new Promise(z=>setTimeout(z,2500))])}catch{}
+  const x=c.getContext('2d');x.scale(Z,Z);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';
+  const font=(z,w)=>x.font=`${w} ${z}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;
+  const tx=(t,X,Y,z,w,col,al='left',max)=>{font(z,w);while(max&&z>12&&x.measureText(t).width>max)font(--z,w);x.fillStyle=col;x.textAlign=al;x.fillText(t,X,Y);return x.measureText(t).width};
+  const INK='#14202b',SOFT='#4a5662',L=40,R=754,d=new Date();
+  tx('Sortiment',L-2,104,88,700,INK);
+  tx('Prehľad materiálu',R,76,26,600,INK,'right');tx('k '+d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear(),R,106,26,500,'#33404c','right');
+  const top=122,hh=44,rh=Math.min(97,(1083-top-hh)/Math.max(1,rows.length)),bot=top+hh+rh*rows.length,C=[L+12,L+92,L+366,R-16],SX=R-188;
+  x.fillStyle='#e3edf8';x.fillRect(SX,top,R-SX,bot-top);x.fillStyle=INK;x.fillRect(L,top,R-L,hh);
+  tx('Sort',C[0],top+29,20,600,'#fff');tx('Materiál a TX',C[1],top+29,20,600,'#fff');tx('Rýchlosť karde (m/min)',C[2],top+29,20,600,'#fff','left',SX-C[2]-6);tx('Smeky na flyer',C[3],top+29,20,600,'#fff','right');
+  const k=rh/97;
+  rows.forEach((v,i)=>{
+    const y=top+hh+rh*i,m=y+rh/2;
+    if(i){x.strokeStyle='#b9c2cc';x.lineWidth=1.5;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke()}
+    tx(str(v.sort),C[0],m+15*k,44*k,700,INK,'left',70);
+    const w=C[2]-C[1]-12,nx=v.nname||v.nnum?'ďalšia '+[str(v.nname),v.nnum?'TX '+str(v.nnum):''].filter(Boolean).join(' '):'';
+    // dlhý názov: zmenší sa, a keď treba, rozdelí na dva riadky
+    const name=str(v.name)||'–';let a=name,b='',z=24*k;font(z,700);
+    if(x.measureText(name).width>w)for(;z>11;z--){font(z,700);const p=name.split(' ');a='';while(p.length&&x.measureText(a+p[0]).width<=w)a+=p.shift()+' ';b=p.join(' ');if(a&&x.measureText(b).width<=w)break}
+    if(!a){a=name;b=''}
+    if(b){tx(a.trim(),C[1],y+27*k,z,700,INK,'left',w);tx(b,C[1],y+51*k,z,700,INK,'left',w)}else tx(name,C[1],y+43*k,35*k,700,INK,'left',w);
+    let X=C[1];const Y=y+(b?80:77)*k;
+    if(v.num)X+=tx('TX '+str(v.num),X,Y,22*k,500,'#33404c')+10;
+    if(nx){const room=C[2]-8-X;let z=18*k;font(z,600);while(z>11&&x.measureText(nx).width+14>room)font(--z,600);const q=x.measureText(nx).width;x.strokeStyle=INK;x.lineWidth=1.4;x.strokeRect(X,Y-18*k,q+12,24*k);x.fillStyle=INK;x.textAlign='left';x.fillText(nx,X+6,Y)}
+    const sp=str(v.speed),off=!/\d/.test(sp);
+    tx(off?sp||'–':sp.split(' ').join('   '),C[2],(v.last?y+45*k:m+12*k),(off?26:34)*k,600,off?SOFT:INK,'left',SX-C[2]-10);
+    if(v.last){font(18*k,600);const t='posledné balíky pri páse',z=Math.min(SX-C[2]-10,x.measureText(t).width+14);x.fillStyle=INK;x.fillRect(C[2],y+58*k,z,25*k);tx(t,C[2]+7,y+76*k,18*k,600,'#fff','left',z-12)}
+    tx(smk(v)||'–',C[3],m+17*k,50*k,700,'#0b3f78','right',R-SX-28);
+  });
+  x.strokeStyle=INK;x.lineWidth=2;x.strokeRect(L,top,R-L,bot-top);
+  return c}
+function pdf(c){
+  const j=Uint8Array.from(atob(c.toDataURL('image/jpeg',.94).split(',')[1]),z=>z.charCodeAt(0)),t=new TextEncoder(),out=[],at=[];let len=0;
+  const add=z=>{const b=typeof z==='string'?t.encode(z):z;out.push(b);len+=b.length},obj=(i,...z)=>{at[i]=len;add(i+' 0 obj\n');z.forEach(add);add('\nendobj\n')},cm='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+  add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>');
+  obj(4,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`,j,'\nendstream');
+  obj(5,`<</Length ${cm.length}>>stream\n${cm}\nendstream`);
+  const x=len;add('xref\n0 6\n0000000000 65535 f \n'+at.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(out,{type:'application/pdf'})}
+const own=(()=>{try{return window.top===window.self}catch{return false}})();
+let page=null;
+$('toPrint').onclick=async()=>{
+  if(!rows.length)return;
+  page=await sheet();const u=page.toDataURL('image/png');$('pvi').src=u;
+  const g=el('img');g.src=u;g.alt='';$('sheet').replaceChildren(g);
+  $('pvErr').hidden=true;$('doPrint').hidden=!own;$('doPdf').hidden=$('pdfHelp').hidden=own||!downloads;$('byHand').hidden=own||!!downloads;
+  if(own){try{await g.decode()}catch{}window.print();return}
+  $('pv').showModal()};
+$('pvClose').onclick=()=>$('pv').close();
+$('doPrint').onclick=async()=>{try{await $('sheet').firstChild.decode()}catch{}window.print()};
+$('doPdf').onclick=async()=>{const d=new Date(),f=`Sortiment ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.pdf`;
+  try{await downloads.save({filename:f,data:pdf(page)})}catch(e){if(e?.code==='declined')return;$('byHand').hidden=false;$('pvErr').hidden=false;$('pvErr').textContent='PDF sa neuložilo. Skús to znova alebo použi obrázok.'}};
+window.claude?.use?.('downloads').then(d=>{downloads=d},()=>{});
+
+let pending=null;const hot=window.claude?.hot;
+hot?.snapshot?.(()=>ed?{id:ed.id,k:ed.k,v:ed.i.value}:{id:cur,v:cur?get():null});
+const boot=d=>{if(d?.id&&d.v!=null)pending=d;start()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body></html>
