@@ -116,7 +116,7 @@ input{width:100%;height:50px;padding:0 12px;font-size:22px;border:1.5px solid va
 <fieldset><legend>Smeky na flyer</legend><div class="smin"><input id="f-a" aria-label="Smeky hotové" placeholder="hotové" maxlength="5" inputmode="numeric"><span>z</span><input id="f-b" aria-label="Smeky spolu" placeholder="spolu" maxlength="5" inputmode="numeric"></div></fieldset></div>
 <div class="two three"><div><label for="f-nname">Ďalšia partia, materiál (celý názov)</label><input id="f-nname" maxlength="120"></div><div><label for="f-nnum">Ďalšia partia, TX</label><input id="f-nnum" maxlength="30"></div><button class="btn" type="button" id="swap">Nasadiť ďalšiu</button></div>
 <fieldset id="flyBox" hidden><legend>Flyer ešte vypriada starú partiu (karde už ide novú)</legend><div class="two"><div><label for="f-fname">Stará partia, materiál</label><input id="f-fname" maxlength="120"></div><div><label for="f-fnum">Stará partia, TX</label><input id="f-fnum" maxlength="30"></div></div>
-<div class="pair" style="margin-top:10px"><div><label>Smeky starej partie</label><div class="smin"><input id="f-fa" aria-label="Smeky starej partie hotové" placeholder="hotové" maxlength="5" inputmode="numeric"><span>z</span><input id="f-fb" aria-label="Smeky starej partie spolu" placeholder="spolu" maxlength="5" inputmode="numeric"></div></div><button class="btn" type="button" id="flyDone">Flyer dobehol – zmazať starú</button></div></fieldset>
+<div class="pair" style="margin-top:10px"><div><label>Smeky starej partie</label><div class="smin"><input id="f-fa" aria-label="Smeky starej partie hotové" placeholder="hotové" maxlength="5" inputmode="numeric"><span>z</span><input id="f-fb" aria-label="Smeky starej partie spolu" placeholder="spolu" maxlength="5" inputmode="numeric"></div></div><button class="btn" type="button" id="flyDone">Vypradená – zmazať starú</button></div></fieldset>
 <div class="pair"><label class="chk"><input type="checkbox" id="f-last">Posledné balíky pri páse</label><div><label for="f-sort">Číslo sortimentu</label><input id="f-sort" maxlength="10"></div></div>
 <p id="err" role="alert" hidden></p>
 <div class="end"><button class="btn" type="button" id="cancel">Zrušiť</button><button class="btn go" id="save">Uložiť</button></div>
@@ -165,8 +165,8 @@ function draw(){
     box('sort',o);
     const mt=[cell(r,'name','doplniť')];
     if(fly(r)){const f=el('span','fly');f.append('Flyer ešte: '+([str(r.fname),r.fnum?'TX '+str(r.fnum):''].filter(Boolean).join(' ')||'stará partia'));
-      const g=el('button','','Dobehol');g.type='button';g.id='fdone-'+r.id;g.title='Flyer už vypriadol starú partiu';
-      g.onclick=()=>change(r.id,{fname:'',fnum:'',fa:'',fb:''},'Sort '+str(r.sort)+': flyer dobehol starú partiu');f.append(g);mt.push(f)}
+      const g=el('button','','Vypradená');g.type='button';g.id='fdone-'+r.id;g.title='Stará partia na flyeri je vypradená';
+      g.onclick=()=>change(r.id,{fname:'',fnum:'',fa:'',fb:''},'Sort '+str(r.sort)+': stará partia na flyeri vypradená');f.append(g);mt.push(f)}
     box('mat',...mt);box('tx',cell(r,'num','doplniť','TX '));
     box('spd'+(r.speed&&!/\d/.test(r.speed)?' off':''),cell(r,'speed','doplniť'));box('smk',fly(r)?cell(r,'fsmk','–'):cell(r,'smk','–'));
     const has=r.nname||r.nnum,nx=[cell(r,'nname',has?'rovnaký':'+ doplniť')];
