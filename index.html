@@ -110,7 +110,7 @@ input{width:100%;height:50px;padding:0 12px;font-size:22px;border:1.5px solid va
 <div class="pair"><div><label for="f-speed">Rýchlosť karde (m/min)</label><div class="with"><input id="f-speed" maxlength="60" placeholder="180 alebo 2x80 1x60"><button class="btn" type="button" id="spun">Vypradené</button></div></div>
 <fieldset><legend>Smeky na flyer</legend><div class="smin"><input id="f-a" aria-label="Smeky, prvé číslo" maxlength="5" inputmode="numeric"><span>/</span><input id="f-b" aria-label="Smeky, druhé číslo" maxlength="5" inputmode="numeric"></div></fieldset></div>
 <div class="two three"><div><label for="f-nname">Ďalšia partia, materiál (celý názov)</label><input id="f-nname" maxlength="120"></div><div><label for="f-nnum">Ďalšia partia, TX</label><input id="f-nnum" maxlength="30"></div><button class="btn" type="button" id="swap">Nasadiť ďalšiu</button></div>
-<div class="pair"><label class="chk"><input type="checkbox" id="f-last">Posledné balíky pri páse</label><div><label for="f-sort">Číslo sortu</label><input id="f-sort" maxlength="10"></div></div>
+<div class="pair"><label class="chk"><input type="checkbox" id="f-last">Posledné balíky pri páse</label><div><label for="f-sort">Číslo sortimentu</label><input id="f-sort" maxlength="10"></div></div>
 <p id="err" role="alert" hidden></p>
 <div class="end"><button class="btn" type="button" id="cancel">Zrušiť</button><button class="btn go" id="save">Uložiť</button></div>
 </form></dialog>
@@ -276,7 +276,7 @@ $('form').onsubmit=async e=>{
   e.preventDefault();const r=rows.find(x=>x.id===cur);if(!r)return;
   const v=get();v.speed=speed(v.speed);
   if(!v.name){fail('Napíš názov materiálu.');$('f-name').focus();return}
-  if(!v.sort){fail('Napíš číslo sortu.');$('f-sort').focus();return}
+  if(!v.sort){fail('Napíš číslo sortimentu.');$('f-sort').focus();return}
   const at=new Date().toISOString();
   $('save').disabled=true;
   const ok=await run([['set','sorts/'+r.id,{...v,order:r.order??0,at}],keep(v,at)],'Sort '+v.sort+' uložený');
