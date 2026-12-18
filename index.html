@@ -55,6 +55,10 @@ input[type=checkbox]{flex:none;width:32px;height:32px;margin:0;padding:0;accent-
 .last b,.lab{display:none}.row.is .last{background:#ffc93c;color:#14202b}.row.is .last b{display:inline;font-weight:700}
 #hint{color:var(--soft);margin:10px 2px 0}
 .sm{display:grid;gap:3px;text-align:left}.sm small{font-size:16px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;opacity:.8}.sm b{font-size:40px;font-weight:700;line-height:1}.sm b em{font-style:normal;font-size:24px;font-weight:600;margin-left:6px}.sm s{display:block;height:9px;border-radius:5px;background:light-dark(#c4d6ea,#2b3f55);overflow:hidden;text-decoration:none}.sm s i{display:block;height:100%;background:var(--blue);border-radius:5px}.sm u{font-size:16px;font-weight:600;text-decoration:none;opacity:.85}.sm.full u{opacity:1}
+.sm.old{color:#8a4b00}.sm.old s{background:#f3d9a8}.sm.old s i{background:#c26a00}.row.fl .smk{background:#fff1d6;color:#8a4b00}
+.fly{display:flex;align-items:center;gap:8px;margin:4px 6px 2px;padding:3px 4px 3px 10px;border-radius:6px;background:#ffe3a8;color:#3d2600;font-size:18px;font-weight:600;line-height:1.15;width:fit-content;max-width:calc(100% - 12px)}
+.fly button{flex:none;min-height:34px;padding:0 10px;border:1.5px solid #3d2600;border-radius:6px;background:#fff8e8;color:#3d2600;font:inherit;font-size:16px;cursor:pointer}.fly button:hover{background:#3d2600;color:#fff}
+#flyBox{display:block;min-width:0;padding:12px 14px;border-radius:10px;background:#fff1d6;color:#3d2600}#flyBox legend{margin-bottom:8px;padding:0;float:none}#flyBox>.two{width:100%}#flyBox .smin input{color:#8a4b00;background:#fff8e8}
 @media(max-width:1000px){
 .cols{display:none}.row:first-child{border-top:0}
 .row{grid-template-columns:60px minmax(0,1fr) auto;gap:2px 10px;padding-left:4px}
@@ -111,6 +115,8 @@ input{width:100%;height:50px;padding:0 12px;font-size:22px;border:1.5px solid va
 <div class="pair"><div><label for="f-speed">Rýchlosť karde (m/min)</label><div class="with"><input id="f-speed" maxlength="60" placeholder="180 alebo 2x80 1x60"><button class="btn" type="button" id="spun">Vypradené</button></div></div>
 <fieldset><legend>Smeky na flyer</legend><div class="smin"><input id="f-a" aria-label="Smeky hotové" placeholder="hotové" maxlength="5" inputmode="numeric"><span>z</span><input id="f-b" aria-label="Smeky spolu" placeholder="spolu" maxlength="5" inputmode="numeric"></div></fieldset></div>
 <div class="two three"><div><label for="f-nname">Ďalšia partia, materiál (celý názov)</label><input id="f-nname" maxlength="120"></div><div><label for="f-nnum">Ďalšia partia, TX</label><input id="f-nnum" maxlength="30"></div><button class="btn" type="button" id="swap">Nasadiť ďalšiu</button></div>
+<fieldset id="flyBox" hidden><legend>Flyer ešte vypriada starú partiu (karde už ide novú)</legend><div class="two"><div><label for="f-fname">Stará partia, materiál</label><input id="f-fname" maxlength="120"></div><div><label for="f-fnum">Stará partia, TX</label><input id="f-fnum" maxlength="30"></div></div>
+<div class="pair" style="margin-top:10px"><div><label>Smeky starej partie</label><div class="smin"><input id="f-fa" aria-label="Smeky starej partie hotové" placeholder="hotové" maxlength="5" inputmode="numeric"><span>z</span><input id="f-fb" aria-label="Smeky starej partie spolu" placeholder="spolu" maxlength="5" inputmode="numeric"></div></div><button class="btn" type="button" id="flyDone">Flyer dobehol – zmazať starú</button></div></fieldset>
 <div class="pair"><label class="chk"><input type="checkbox" id="f-last">Posledné balíky pri páse</label><div><label for="f-sort">Číslo sortimentu</label><input id="f-sort" maxlength="10"></div></div>
 <p id="err" role="alert" hidden></p>
 <div class="end"><button class="btn" type="button" id="cancel">Zrušiť</button><button class="btn go" id="save">Uložiť</button></div>
@@ -126,7 +132,7 @@ input{width:100%;height:50px;padding:0 12px;font-size:22px;border:1.5px solid va
 
 <script>
 {
-const $=i=>document.getElementById(i),KEY='sortiment-cache',F=['name','num','speed','a','b','nname','nnum','sort'];
+const $=i=>document.getElementById(i),KEY='sortiment-cache',F=['name','num','speed','a','b','nname','nnum','sort','fname','fnum','fa','fb'];
 let db=null,live=false,rows=[],mats=[],cur=null,undo=null,timer=0,q=Promise.resolve(),n=0,later=null,ed=null,down=false,dirty=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const say=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
@@ -136,14 +142,16 @@ const speed=s=>s.trim().replace(/m\s*\/\s*min/gi,'').replace(/(\d)\s*[x*×]\s*(\
 const stamp=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('sk-SK',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})};
 
 const smk=r=>str(r.a)||str(r.b)?(str(r.a)||'0')+' z '+(str(r.b)||'0'):'';
-const prog=r=>{const a=+str(r.a)||0,b=+str(r.b)||0;return {a,b,p:b?Math.min(1,a/b):0,left:Math.max(0,b-a)}};
-function smBox(r){const {a,b,p,left}=prog(r),w=el('span','sm'+(b&&a>=b?' full':'')),n=el('b','',String(a)),bar=el('s'),f=el('i');n.append(el('em','','z '+b));f.style.width=Math.round(p*100)+'%';bar.append(f);w.append(el('small','','hotové'),n,bar,el('u','',b&&a>=b?'hotovo ✓':'zostáva '+left));return w}
-const val=(r,k)=>k==='smk'?smk(r):str(r[k]);
-const NAME={name:'materiál',num:'TX',speed:'rýchlosť karde',smk:'smeky na flyer',nname:'ďalšia partia, materiál',nnum:'ďalšia partia, TX'},ORDER=Object.keys(NAME);
+const prog=(r,f)=>{const a=+str(f?r.fa:r.a)||0,b=+str(f?r.fb:r.b)||0;return {a,b,p:b?Math.min(1,a/b):0,left:Math.max(0,b-a)}};
+const fly=r=>!!(str(r.fname)||str(r.fnum)||str(r.fa)||str(r.fb));
+const fsmk=r=>str(r.fa)||str(r.fb)?(str(r.fa)||'0')+' z '+(str(r.fb)||'0'):'';
+function smBox(r,f){const {a,b,p,left}=prog(r,f),w=el('span','sm'+(f?' old':'')+(b&&a>=b?' full':'')),n=el('b','',String(a)),bar=el('s'),fi=el('i');n.append(el('em','','z '+b));fi.style.width=Math.round(p*100)+'%';bar.append(fi);w.append(el('small','',f?'flyer – stará':'hotové'),n,bar,el('u','',f?'potom nová '+(str(r.a)||'0')+' z '+(str(r.b)||'?'):b&&a>=b?'hotovo ✓':'zostáva '+left));return w}
+const val=(r,k)=>k==='smk'?smk(r):k==='fsmk'?fsmk(r):str(r[k]);
+const NAME={name:'materiál',num:'TX',speed:'rýchlosť karde',smk:'smeky na flyer',nname:'ďalšia partia, materiál',nnum:'ďalšia partia, TX'},ORDER=Object.keys(NAME);NAME.fsmk='smeky starej partie na flyeri';
 function cell(r,k,none,lab){
   const v=val(r,k),b=el('button','c'+(v?'':' none')+(v.length>16?' long':''));b.type='button';b.id=k+'-'+r.id;b.dataset.k=k;
   if(v&&lab)b.append(el('span',lab==='TX '&&k==='num'?'lab':'',lab));
-  if(k==='speed'&&/\d/.test(v))b.append(...v.split(' ').map(x=>el('i','',x)));else if(k==='smk'&&v)b.append(smBox(r));else b.append(v||none);
+  if(k==='speed'&&/\d/.test(v))b.append(...v.split(' ').map(x=>el('i','',x)));else if(k==='smk'&&v)b.append(smBox(r));else if(k==='fsmk')b.append(smBox(r,true));else b.append(v||none);
   b.setAttribute('aria-label','Zmeniť, sort '+str(r.sort)+', '+NAME[k]+': '+(v||'prázdne'));
   b.onclick=()=>edit(r.id,k);return b}
 function draw(){
@@ -152,13 +160,18 @@ function draw(){
   $('list').hidden=$('hint').hidden=!rows.length;
   const foc=document.activeElement?.id;
   $('rows').replaceChildren(...rows.map(r=>{
-    const d=el('div','row'+(r.last?' is':'')),box=(c,...x)=>{const e=el('span',c);e.append(...x);d.append(e)};
+    const d=el('div','row'+(r.last?' is':'')+(fly(r)?' fl':'')),box=(c,...x)=>{const e=el('span',c);e.append(...x);d.append(e)};
     const o=el('button','',str(r.sort));o.type='button';o.id='row-'+r.id;o.title='Otvoriť všetko naraz';o.setAttribute('aria-label','Otvoriť sort '+str(r.sort));o.onclick=()=>open(r.id);
-    box('sort',o);box('mat',cell(r,'name','doplniť'));box('tx',cell(r,'num','doplniť','TX '));
-    box('spd'+(r.speed&&!/\d/.test(r.speed)?' off':''),cell(r,'speed','doplniť'));box('smk',cell(r,'smk','–'));
+    box('sort',o);
+    const mt=[cell(r,'name','doplniť')];
+    if(fly(r)){const f=el('span','fly');f.append('Flyer ešte: '+([str(r.fname),r.fnum?'TX '+str(r.fnum):''].filter(Boolean).join(' ')||'stará partia'));
+      const g=el('button','','Dobehol');g.type='button';g.id='fdone-'+r.id;g.title='Flyer už vypriadol starú partiu';
+      g.onclick=()=>change(r.id,{fname:'',fnum:'',fa:'',fb:''},'Sort '+str(r.sort)+': flyer dobehol starú partiu');f.append(g);mt.push(f)}
+    box('mat',...mt);box('tx',cell(r,'num','doplniť','TX '));
+    box('spd'+(r.speed&&!/\d/.test(r.speed)?' off':''),cell(r,'speed','doplniť'));box('smk',fly(r)?cell(r,'fsmk','–'):cell(r,'smk','–'));
     const has=r.nname||r.nnum,nx=[cell(r,'nname',has?'rovnaký':'+ doplniť')];
     if(has){nx.push(cell(r,'nnum','+ TX','TX '));const g=el('button','put','Nasadiť');g.type='button';g.id='put-'+r.id;g.title='Ďalšia partia nahradí súčasnú';
-      g.onclick=()=>{const c=now(r.id);if(c)change(r.id,swap(c),'Sort '+str(r.sort)+': nasadená ďalšia partia')};nx.push(g)}
+      g.onclick=()=>{const c=now(r.id);if(c)change(r.id,swap(c),'Sort '+str(r.sort)+': nasadená ďalšia partia'+(swap(c).fname?', flyer dobieha starú':''))};nx.push(g)}
     box('new',...nx);
     const l=el('label','last'),c=el('input');c.type='checkbox';c.id='last-'+r.id;c.checked=!!r.last;
     c.setAttribute('aria-label','Posledné balíky pri páse, sort '+str(r.sort));
@@ -170,8 +183,9 @@ function draw(){
   $('when').replaceChildren();if(last&&stamp(last))$('when').append('Posledná zmena',el('br'),stamp(last));
 }
 const tidy=s=>s.replace(/^\s*TX\s*[:.]?\s*/i,'');
-const get=()=>{const o=Object.fromEntries(F.map(k=>[k,$('f-'+k).value.trim()]));o.num=tidy(o.num);o.nnum=tidy(o.nnum);o.last=$('f-last').checked;return o};
-const put=o=>{for(const k of F)if(k in o)$('f-'+k).value=str(o[k]);if('last' in o)$('f-last').checked=!!o.last;swapShow()};
+const get=()=>{const o=Object.fromEntries(F.map(k=>[k,$('f-'+k).value.trim()]));o.num=tidy(o.num);o.nnum=tidy(o.nnum);o.fnum=tidy(o.fnum);o.last=$('f-last').checked;return o};
+const put=o=>{for(const k of F)if(k in o)$('f-'+k).value=str(o[k]);if('last' in o)$('f-last').checked=!!o.last;swapShow();flyShow()};
+const flyShow=()=>{$('flyBox').hidden=!['fname','fnum','fa','fb'].some(k=>$('f-'+k).value.trim())};
 const swapShow=()=>{$('swap').hidden=!($('f-nname').value.trim()||$('f-nnum').value.trim())};
 const fail=t=>{$('err').hidden=!t;$('err').textContent=t||'';if(t)$('err').scrollIntoView({block:'nearest'})};
 function open(id,vals){
@@ -195,7 +209,10 @@ const sav=n=>mats.find(m=>m.id===slug(n));
 function swap(v){
   const name=str(v.nname)||str(v.name),k=sav(name),own=v.nname&&k;
   const sp=own&&k.speed?k.speed:/\d/.test(str(v.speed))?v.speed:str(k?.speed);
-  return {name,num:str(v.nnum),speed:sp,a:own?str(k.a):str(v.a),b:own?str(k.b):str(v.b),nname:'',nnum:'',last:false}}
+  const oa=+str(v.a)||0,ob=+str(v.b)||0,left=!(ob&&oa>=ob)&&str(v.name);
+  const b=own?str(k.b):str(v.b);
+  return {name,num:str(v.nnum),speed:sp,a:b?'0':'',b,nname:'',nnum:'',last:false,
+    ...(left?{fname:str(v.name),fnum:str(v.num),fa:str(v.a),fb:str(v.b)}:{fname:'',fnum:'',fa:'',fb:''})}}
 const keep=(v,at)=>['set','materials/'+slug(str(v.name)),{name:str(v.name),num:str(v.num),speed:/\d/.test(str(v.speed))?str(v.speed):str(sav(str(v.name))?.speed),a:str(v.a),b:str(v.b),at}];
 const ready=()=>{if(db&&live)return true;const t='Ešte nie som pripojený, skús o chvíľu.';$('dlg').open?fail(t):toast(t,null);return false};
 const local=(path,d)=>{const [c,id]=path.split('/'),put=l=>{const i=l.findIndex(x=>x.id===id);if(!d)return l.filter(x=>x.id!==id);const o={...d,id};return i<0?[...l,o]:l.map(x=>x.id===id?o:x)};
@@ -220,9 +237,10 @@ function change(id,patch,text){
 
 function edit(id,k,start){
   if(ed)finish(true);down=false;if(dirty)draw();
+  if(k==='smk'&&fly(now(id)||{}))k='fsmk';
   const r=now(id),b=$(k+'-'+id)||(k==='nnum'?$('nname-'+id):null);if(!r||!b)return;
-  const i=el('input','in');i.id='in-cell';i.maxLength=k==='smk'?11:120;i.autocomplete='off';i.value=start??val(r,k);
-  i.setAttribute('aria-label','Sort '+str(r.sort)+', '+NAME[k]);i.placeholder=k==='nname'?'materiál':k==='nnum'?'TX':k==='smk'?'50 z 133':'';
+  const i=el('input','in');i.id='in-cell';i.maxLength=k==='smk'||k==='fsmk'?11:120;i.autocomplete='off';i.value=start??val(r,k);
+  i.setAttribute('aria-label','Sort '+str(r.sort)+', '+NAME[k]);i.placeholder=k==='nname'?'materiál':k==='nnum'?'TX':k==='smk'||k==='fsmk'?'50 z 133':'';
   ed={id,k,i,from:val(r,k)};b.replaceWith(i);i.focus();i.select();
   i.onkeydown=e=>{
     const opts=[...$('pop').children],on=opts.findIndex(x=>x.className==='on');
@@ -230,7 +248,7 @@ function edit(id,k,start){
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!opts.length)return;e.preventDefault();opts[on]?.classList.remove('on');const t=opts[(on+(e.key==='ArrowDown'?1:on<0?0:-1)+opts.length)%opts.length];t.className='on';t.scrollIntoView({block:'nearest'})}
     else if(e.key==='Enter'){e.preventDefault();if(on>=0)i.value=opts[on].textContent;const ok=finish(true);if(ok&&k==='nname'&&now(id)?.nname)edit(id,'nnum');else if(ok)$(k+'-'+id)?.focus()}
     else if(e.key==='Tab'){e.preventDefault();if(!finish(true))return;
-      let c=ORDER.indexOf(k)+(e.shiftKey?-1:1),x=rows.findIndex(z=>z.id===id);
+      let c=ORDER.indexOf(k==='fsmk'?'smk':k)+(e.shiftKey?-1:1),x=rows.findIndex(z=>z.id===id);
       if(c<0){c=ORDER.length-1;x--}if(c>=ORDER.length||(ORDER[c]==='nnum'&&!now(rows[x]?.id)?.nname&&!now(rows[x]?.id)?.nnum)){if(e.shiftKey)c--;else{c=0;x++}}
       if(rows[x])edit(rows[x].id,ORDER[c])}};
   i.oninput=()=>pop(true);i.onblur=()=>{if(ed?.i===i)finish(true)};pop(false);
@@ -257,6 +275,7 @@ function finish(save){
   if(k==='name'&&!v)return bad('Materiál nemôže ostať prázdny.');
   let patch={[k]:v},text='Sort '+str(r.sort)+': uložené';
   if(k==='smk'){const m=v.match(/^(\d+)\D+(\d+)$/);if(v&&!m)return bad('Smeky napíš ako dve čísla: hotové a spolu, napríklad 50 z 133.');patch={a:m?m[1]:'',b:m?m[2]:''}}
+  if(k==='fsmk'){const m=v.match(/^(\d+)\D+(\d+)$/);if(v&&!m)return bad('Smeky napíš ako dve čísla: hotové a spolu, napríklad 50 z 133.');patch={fa:m?m[1]:'',fb:m?m[2]:''}}
   if(k==='name'){const m=sav(v);if(m&&m.id!==slug(str(r.name))){patch={name:str(m.name),num:str(m.num),speed:str(m.speed),a:str(m.a),b:str(m.b)};text='Sort '+str(r.sort)+': '+str(m.name)+' aj s uloženými údajmi'}}
   return change(id,patch,text);
 }
@@ -271,6 +290,7 @@ function toast(t,back){
 }
 $('undo').onclick=()=>{const u=undo;$('toast').hidden=true;if(u)run(u,'Vrátené späť',true)};
 $('f-nname').oninput=$('f-nnum').oninput=swapShow;
+$('flyDone').onclick=()=>{put({fname:'',fnum:'',fa:'',fb:''});$('flyBox').hidden=true};
 $('spun').onclick=()=>{$('f-speed').value='vypradené'};
 $('swap').onclick=()=>{put(swap(get()));$('dlg').scrollTop=0};
 $('cancel').onclick=()=>$('dlg').close();
@@ -366,11 +386,12 @@ async function sheet(){
     const sp=str(v.speed),off=!/\d/.test(sp);
     tx(off?sp||'–':sp.split(' ').join('   '),C[2],(v.last?y+45*k:m+12*k),(off?26:34)*k,600,off?SOFT:INK,'left',SX-C[2]-10);
     if(v.last){font(18*k,600);const t='posledné balíky pri páse',z=Math.min(SX-C[2]-10,x.measureText(t).width+14);x.fillStyle=INK;x.fillRect(C[2],y+58*k,z,25*k);tx(t,C[2]+7,y+76*k,18*k,600,'#fff','left',z-12)}
-    if(!smk(v))tx('–',C[3],m+17*k,50*k,700,'#0b3f78','right');else{const {a,b,p,left}=prog(v),BL=SX+14,BW=R-16-BL,BLUE='#0b3f78';
-      tx('HOTOVÉ',BL,y+22*k,15*k,600,BLUE);
+    const F1=fly(v);if(F1){x.fillStyle='#fff1d6';x.fillRect(SX,y+(i?1:0),R-SX,rh-(i?1:0))}
+    if(!F1&&!smk(v))tx('–',C[3],m+17*k,50*k,700,'#0b3f78','right');else{const {a,b,p,left}=prog(v,F1),BL=SX+14,BW=R-16-BL,BLUE=F1?'#8a4b00':'#0b3f78';
+      tx(F1?'FLYER – STARÁ'+(v.fnum?' TX '+str(v.fnum):''):'HOTOVÉ',BL,y+22*k,15*k,600,BLUE,'left',BW);
       const aw=tx(String(a),BL,y+58*k,40*k,700,BLUE);tx('z '+b,BL+aw+6,y+58*k,24*k,600,BLUE);
-      x.fillStyle='#bcd0e6';x.fillRect(BL,y+66*k,BW,9*k);x.fillStyle=BLUE;x.fillRect(BL,y+66*k,BW*p,9*k);
-      tx(b&&a>=b?'hotovo ✓':'zostáva '+left,BL,y+90*k,15*k,600,BLUE)}
+      x.fillStyle=F1?'#f3d9a8':'#bcd0e6';x.fillRect(BL,y+66*k,BW,9*k);x.fillStyle=F1?'#c26a00':BLUE;x.fillRect(BL,y+66*k,BW*p,9*k);
+      tx(F1?'potom nová '+(str(v.a)||'0')+' z '+(str(v.b)||'?'):b&&a>=b?'hotovo ✓':'zostáva '+left,BL,y+90*k,15*k,600,BLUE,'left',BW)}
   });
   x.strokeStyle=INK;x.lineWidth=2;x.strokeRect(L,top,R-L,bot-top);
   return c}
